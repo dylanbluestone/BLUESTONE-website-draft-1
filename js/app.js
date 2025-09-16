@@ -333,6 +333,16 @@ function initializeWaitlistForm() {
                     });
                 }
 
+                // Save email for future checkout (if Stripe integration is loaded)
+                if (typeof saveWaitlistEmail === 'function') {
+                    saveWaitlistEmail(email);
+                }
+
+                // Log referral attribution for debugging
+                if (window.Rewardful && window.Rewardful.referral) {
+                    console.log('Waitlist signup attributed to affiliate:', window.Rewardful.referral);
+                }
+
                 showSuccess();
             } else {
                 // Demo mode - simulate success after delay
