@@ -1,8 +1,9 @@
 {
   "name": "bluestone-ai-website",
   "version": "1.0.0",
-  "description": "Modern AI-powered mental health platform website",
+  "description": "Static HTML website for Bluestone AI mental health platform",
   "main": "index.html",
+  "type": "static",
   "scripts": {
     "start": "npx http-server . -p 3000",
     "dev": "npx http-server . -p 3000 -o",
@@ -10,16 +11,22 @@
     "test": "echo 'No tests configured'"
   },
   "keywords": [
+    "static-site",
+    "html",
+    "css",
+    "javascript",
     "mental-health",
     "ai",
-    "healthcare",
-    "static-site"
+    "healthcare"
   ],
   "author": "Bluestone AI Inc.",
   "license": "ISC",
   "repository": {
     "type": "git",
     "url": "https://github.com/Erictodhunter/bluestone-website.git"
+  },
+  "engines": {
+    "node": ">=16.0.0"
   },
   "devDependencies": {
     "http-server": "^14.1.1"
