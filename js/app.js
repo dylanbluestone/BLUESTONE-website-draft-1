@@ -458,8 +458,8 @@ function initializeScrollToTop() {
 // ================================
 
 function showDemo() {
-    // This function can be expanded to show a demo modal or redirect to a demo page
-    alert('Demo functionality coming soon! Join our waitlist to be notified when the demo is available.');
+    // Open the demo in a new tab
+    window.open('https://ho-32.vercel.app/', '_blank');
 }
 
 function scrollToWaitlist() {
