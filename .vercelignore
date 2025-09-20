@@ -1,0 +1,14 @@
+# Ignore files that might confuse Vercel's framework detection
+node_modules/
+.next/
+.git/
+*.log
+.DS_Store
+Thumbs.db
+
+# Ignore any files that could trigger Next.js detection
+next.config.js
+pages/
+app/
+src/pages/
+src/app/
