@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - Bluestone AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles/globals.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <script src="https://js.stripe.com/v3/"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="index.html" class="logo" style="display: flex; align-items: center; gap: 8px; text-decoration: none;">
+                    <img src="images/logo.png" alt="Bluestone AI Logo" width="72" height="72" style="object-fit: contain; mix-blend-mode: multiply; margin-top: 6px; margin-right: -6px;">
+                    Bluestone AI
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Checkout Section -->
+    <section class="checkout-section" style="padding: 150px 0 100px 0; min-height: 100vh; background: linear-gradient(135deg, #E8F5E9 0%, #F1F8F4 100%);">
+        <div class="container" style="max-width: 600px;">
+            <div class="checkout-container" style="background: white; border-radius: 16px; padding: 48px; box-shadow: 0 8px 24px rgba(0,0,0,0.1);">
+                <div class="checkout-header" style="text-align: center; margin-bottom: 32px;">
+                    <h1 id="plan-title" style="color: #1B4332; margin-bottom: 16px;">Start Your Free Trial</h1>
+                    <div id="plan-details" style="font-size: 18px; color: #2D6A4F; margin-bottom: 24px;"></div>
+                    <p style="color: #52B788; font-size: 14px;">14-day free trial • Cancel anytime</p>
+                </div>
+
+                <!-- Stripe Payment Element will be inserted here -->
+                <form id="payment-form">
+                    <div id="payment-element" style="margin-bottom: 24px;">
+                        <!-- Stripe.js injects the Payment Element here -->
+                    </div>
+
+                    <button id="submit-button" class="btn btn-primary btn-large" style="width: 100%; margin-top: 24px;">
+                        Start Free Trial
+                    </button>
+
+                    <div id="error-message" style="color: #C67B7B; margin-top: 16px; text-align: center; display: none;"></div>
+                    <div id="loading-message" style="color: #52B788; margin-top: 16px; text-align: center; display: none;">Processing...</div>
+                </form>
+
+                <div style="margin-top: 32px; padding-top: 24px; border-top: 1px solid #E0E0E0; text-align: center; color: #666;">
+                    <p style="font-size: 12px; margin: 0;">🔒 Secured by Stripe • HIPAA Compliant • Your data is encrypted</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Get plan from URL query parameter
+        const urlParams = new URLSearchParams(window.location.search);
+        const plan = urlParams.get('plan') || 'premium';
+
+        // Plan details with exact USD amounts
+        const plans = {
+            pro: {
+                name: 'Pro Plan',
+                price: 4.99,
+                priceId: 'price_pro_monthly', // Replace with your Stripe Price ID
+                description: 'Perfect for getting started with AI-powered wellness'
+            },
+            premium: {
+                name: 'Premium Plan',
+                price: 9.99,
+                priceId: 'price_premium_monthly', // Replace with your Stripe Price ID
+                description: 'Our most popular plan for comprehensive mental health support'
+            },
+            unlimited: {
+                name: 'Unlimited Plan',
+                price: 29.99,
+                priceId: 'price_unlimited_monthly', // Replace with your Stripe Price ID
+                description: 'Complete transformation with 24/7 support and dedicated coaching'
+            }
+        };
+
+        // Display plan details
+        const selectedPlan = plans[plan] || plans.premium;
+        document.getElementById('plan-details').innerHTML = `
+            <strong>${selectedPlan.name}</strong><br>
+            <span style="font-size: 32px; font-weight: bold; color: #1B4332;">$${selectedPlan.price.toFixed(2)}</span>/month after trial<br>
+            <span style="font-size: 14px; color: #666;">${selectedPlan.description}</span>
+        `;
+
+        // Initialize Stripe
+        // IMPORTANT: Replace 'your_publishable_key_here' with your actual Stripe publishable key
+        const stripe = Stripe('your_publishable_key_here');
+
+        // This is a placeholder for the Stripe integration
+        // You'll need to:
+        // 1. Create a backend endpoint to create a Checkout Session or Payment Intent
+        // 2. Pass the client secret to the frontend
+        // 3. Initialize the Payment Element with the client secret
+
+        const form = document.getElementById('payment-form');
+        const submitButton = document.getElementById('submit-button');
+        const errorMessage = document.getElementById('error-message');
+        const loadingMessage = document.getElementById('loading-message');
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            submitButton.disabled = true;
+            loadingMessage.style.display = 'block';
+            errorMessage.style.display = 'none';
+
+            try {
+                // STEP 1: Call your backend to create a Stripe Checkout Session
+                // This is where you'll integrate with your backend
+                const response = await fetch('/api/create-checkout-session', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        priceId: selectedPlan.priceId,
+                        plan: plan,
+                        amount: selectedPlan.price
+                    })
+                });
+
+                const session = await response.json();
+
+                // STEP 2: Redirect to Stripe Checkout
+                const result = await stripe.redirectToCheckout({
+                    sessionId: session.id
+                });
+
+                if (result.error) {
+                    throw new Error(result.error.message);
+                }
+            } catch (error) {
+                errorMessage.textContent = error.message || 'An error occurred. Please try again.';
+                errorMessage.style.display = 'block';
+                loadingMessage.style.display = 'none';
+                submitButton.disabled = false;
+            }
+        });
+
+        // Alternative: Direct Stripe Payment Links (Quick Setup)
+        // You can use this approach while setting up your backend
+        // Create Payment Links in Stripe Dashboard for each plan and use them directly
+        const paymentLinks = {
+            pro: 'https://buy.stripe.com/test_xxxxx', // Replace with your Stripe Payment Link
+            premium: 'https://buy.stripe.com/test_yyyyy', // Replace with your Stripe Payment Link
+            unlimited: 'https://buy.stripe.com/test_zzzzz' // Replace with your Stripe Payment Link
+        };
+
+        // Uncomment this to use direct payment links instead of the form
+        /*
+        submitButton.addEventListener('click', (e) => {
+            e.preventDefault();
+            window.location.href = paymentLinks[plan] || paymentLinks.premium;
+        });
+        */
+    </script>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2025 Bluestone AI Inc. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
